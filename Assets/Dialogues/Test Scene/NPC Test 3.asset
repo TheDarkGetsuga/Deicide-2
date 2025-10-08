@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: NPC Test 3
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
+  lines:
+  - characterName: Kiryu Kazuma
+    text: Nigga-chan, I...
+  - characterName: Nigga Chan
+    text: Wait, Kiryu... I'm sorry, I overreacted...
+  - characterName: Kiryu Kazuma
+    text: ...
+  - characterName: Nigga Chan
+    text: ...
+  - characterName: Nigga Chan
+    text: ... God damn it. Kiryu, there's something you need to know. Something I
+      should have told you long ago.
+  - characterName: Kiryu Kazuma
+    text: It's okay, what is it Nigga-chan?
+  - characterName: Nigga Chan
+    text: Kiryu... Oh gods... How can I even say this?
+  - characterName: Nigga Chan
+    text: Kiryu I'm pregnant! Im carrying your baby!
+  - characterName: Kiryu Kazuma
+    text: Oh...
+  - characterName: Kiryu Kazuma
+    text: ...............................
+  - characterName: Kiryu Kazuma
+    text: Oh hey we're out of milk, lemme go get some darling I'll be right back.
+  - characterName: Nigga Chan
+    text: Wha- Wait what? Kiryu! Kiryu don't go! Don't leave me!!!
+  - characterName: Nigga Chan
+    text: KIRYUUUUUUUUUUUUUU!!!!!

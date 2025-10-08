@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: NPC Test
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
+  lines:
+  - characterName: Nigga Chan
+    text: Kiryu-kun, we must stop the hood niggas from taking over the white suburbs!
+  - characterName: Kiryu Kazuma
+    text: Yes Nigga aniki.
+  - characterName: Nigga Chan
+    text: Kiryu im gay lets fuck
+  - characterName: Kiryu Kazuma
+    text: YES NIGGA HUH HAH AAAH OOHH SEXX AAAA SEEEX TAKESHI ORE WA SEKKUSU YARUUNDA
+      NEE AAAAA SEEEEEEEX, SEEEEEEEEEEEEEEEX!
