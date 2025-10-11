@@ -120,11 +120,9 @@ public class PlayerData
 [System.Serializable]
 public class SimpleInventory
 {
-    // Unity can serialize List<string> and List<int> perfectly
     public List<string> itemIds = new List<string>();
     public List<int> quantities = new List<int>();
 
-    // Dictionary-like interface for easy access
     public int this[string itemId]
     {
         get => GetQuantity(itemId);
@@ -145,7 +143,6 @@ public class SimpleInventory
         
         if (quantity <= 0)
         {
-            // Remove item
             if (index >= 0)
             {
                 itemIds.RemoveAt(index);
@@ -154,7 +151,6 @@ public class SimpleInventory
         }
         else
         {
-            // Add or update item
             if (index >= 0)
             {
                 quantities[index] = quantity;
@@ -198,7 +194,6 @@ public class SimpleInventory
 
     public int Count => itemIds.Count;
 
-    // Convert to dictionary for compatibility
     public Dictionary<string, int> ToDictionary()
     {
         var dict = new Dictionary<string, int>();
@@ -209,7 +204,6 @@ public class SimpleInventory
         return dict;
     }
 
-    // Get all items as key-value pairs
     public List<KeyValuePair<string, int>> GetAllItems()
     {
         var items = new List<KeyValuePair<string, int>>();
@@ -220,7 +214,6 @@ public class SimpleInventory
         return items;
     }
 
-    // Clear all items
     public void Clear()
     {
         itemIds.Clear();

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NPC Generic2
   m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
   lines:
-  - characterName: Nigga Chan
-    text: '*crying*'
-  - characterName: Kiryu Kazuma
-    text: Oh fuck this.
+  - characterName: NPC
+    text: "Hmm.\t"
+  - characterName: Player
+    text: Generic response

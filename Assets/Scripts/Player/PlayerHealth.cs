@@ -12,12 +12,12 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private int currentShield = 50;
 
     [Header("Regeneration Settings")]
-    [SerializeField] private float healthRegenDelay = 10f;    // Seconds after last damage to start regen
-    [SerializeField] private float healthRegenRate = 0.2f;    // Health per tick
-    [SerializeField] private float healthRegenTickTime = 0.1f; // Time between regen ticks
+    [SerializeField] private float healthRegenDelay = 10f;
+    [SerializeField] private float healthRegenRate = 0.2f;
+    [SerializeField] private float healthRegenTickTime = 0.1f;
 
     [Header("Abyssal Corruption")]
-    [SerializeField, Range(0, 100)] private int abyssalCorruption = 0; // Reduces effective max health
+    [SerializeField, Range(0, 100)] private int abyssalCorruption = 0;
 
     private float lastDamageTime;
     private Coroutine regenCoroutine;
@@ -28,9 +28,6 @@ public class PlayerHealth : MonoBehaviour
     public int CurrentShield => currentShield;
     public int AbyssalCorruption => abyssalCorruption;
 
-    /// <summary>
-    /// Effective maximum health after applying abyssal corruption
-    /// </summary>
     public int EffectiveMaxHealth => Mathf.Max(maxHealth - abyssalCorruption, 1);
 
     private void Start()
@@ -40,24 +37,18 @@ public class PlayerHealth : MonoBehaviour
         lastDamageTime = Time.time;
     }
 
-    /// <summary>
-    /// Apply damage to the shield first, then health.
-    /// </summary>
-    /// <param name="amount">Amount of damage</param>
     public void TakeDamage(int amount)
     {
         if (amount <= 0) return;
 
         lastDamageTime = Time.time;
 
-        // Stop regen if running
         if (regenCoroutine != null)
         {
             StopCoroutine(regenCoroutine);
             regenCoroutine = null;
         }
 
-        // Damage shield first
         if (currentShield > 0)
         {
             int shieldDamage = Mathf.Min(amount, currentShield);
@@ -65,7 +56,6 @@ public class PlayerHealth : MonoBehaviour
             amount -= shieldDamage;
         }
 
-        // Damage health if any damage left
         if (amount > 0)
         {
             currentHealth -= amount;
@@ -77,13 +67,9 @@ public class PlayerHealth : MonoBehaviour
             }
         }
 
-        // Start regen coroutine after delay
         regenCoroutine = StartCoroutine(HealthRegenAfterDelay());
     }
 
-    /// <summary>
-    /// Heals the player by a certain amount (only to health).
-    /// </summary>
     public void Heal(int amount)
     {
         if (amount <= 0) return;
@@ -91,9 +77,6 @@ public class PlayerHealth : MonoBehaviour
         currentHealth = Mathf.Min(currentHealth + amount, EffectiveMaxHealth);
     }
 
-    /// <summary>
-    /// Starts health regeneration after delay
-    /// </summary>
     private IEnumerator HealthRegenAfterDelay()
     {
         yield return new WaitForSeconds(healthRegenDelay);
@@ -111,11 +94,9 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
-        // Implement player death logic here (respawn, game over, etc)
         Debug.Log("Player died!");
     }
 
-    // Setters for PlayerData apply
     public void SetMaxHealth(int maxHp)
     {
         maxHealth = maxHp;
@@ -138,18 +119,12 @@ public class PlayerHealth : MonoBehaviour
         currentShield = Mathf.Clamp(currentSh, 0, maxShield);
     }
 
-    /// <summary>
-    /// Sets the Abyssal Corruption value and clamps current health accordingly
-    /// </summary>
     public void SetAbyssalCorruption(int value)
     {
         abyssalCorruption = Mathf.Clamp(value, 0, maxHealth - 1);
         currentHealth = Mathf.Min(currentHealth, EffectiveMaxHealth);
     }
 
-    /// <summary>
-    /// Adds a certain amount of Abyssal Corruption (positive or negative)
-    /// </summary>
     public void ModifyAbyssalCorruption(int delta)
     {
         SetAbyssalCorruption(abyssalCorruption + delta);

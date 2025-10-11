@@ -1,14 +1,14 @@
 using UnityEngine;
-using UnityEngine.Rendering.Universal; // For Light2D
+using UnityEngine.Rendering.Universal;
 
 public class AirResetPickup : MonoBehaviour
 {
     public float cooldownTime = 2f;
-    public Light2D glowLight; // Assign your URP 2D Light here
-    public AudioClip resetSound; // Sound to play when activated
+    public Light2D glowLight;
+    public AudioClip resetSound;
     [Range(0f, 1f)] public float soundVolume = 1f;
-    public float soundMaxDistance = 100f; // Max audible distance for 3D sound
-    public GameObject resetVFXPrefab; // VFX prefab to spawn on reset
+    public float soundMaxDistance = 100f;
+    public GameObject resetVFXPrefab;
 
     private bool isActive = true;
 
@@ -20,14 +20,10 @@ public class AirResetPickup : MonoBehaviour
         if (player != null)
         {
             player.ResetAirActions();
-
-            // Play sound in 3D space
             if (resetSound != null)
             {
                 Play3DSoundAtPoint(resetSound, transform.position, soundVolume, soundMaxDistance);
             }
-
-            // Spawn VFX at this object's position
             if (resetVFXPrefab != null)
             {
                 Instantiate(resetVFXPrefab, transform.position, Quaternion.identity);
@@ -47,8 +43,6 @@ public class AirResetPickup : MonoBehaviour
         isActive = true;
         if (glowLight != null) glowLight.enabled = true;
     }
-
-    // --- 3D sound helper ---
     private void Play3DSoundAtPoint(AudioClip clip, Vector3 position, float volume, float maxDistance = 50f)
     {
         if (clip == null) return;
@@ -59,7 +53,7 @@ public class AirResetPickup : MonoBehaviour
         AudioSource aSource = tempGO.AddComponent<AudioSource>();
         aSource.clip = clip;
         aSource.volume = volume;
-        aSource.spatialBlend = 1f; // Fully 3D
+        aSource.spatialBlend = 1f;
         aSource.maxDistance = maxDistance;
         aSource.rolloffMode = AudioRolloffMode.Linear;
         aSource.minDistance = 1f;

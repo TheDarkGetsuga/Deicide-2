@@ -1,21 +1,21 @@
 using UnityEngine;
-using UnityEngine.InputSystem; // Only needed if you're using the new Input System
+using UnityEngine.InputSystem;
 
 public class TimeSlowDash : MonoBehaviour
 {
     [Header("References")]
-    public PlayerMovement2D playerMovement; // Reference to movement script to read stamina
+    public PlayerMovement2D playerMovement;
     public Camera mainCamera;
     private Rigidbody2D rb;
 
     [Header("Settings")]
     public float minStaminaToActivate = 10f;
     public float staminaDrainPerTick = 0.1f;
-    public float tickRate = 0.02f; // How often stamina drains
+    public float tickRate = 0.02f;
     public float minTimeScale = 0.1f;
     public float timeScaleLerpSpeed = 4f;
-    public float dashForceMultiplier = 50f; // Dash force per stamina used
-    public float cameraZoomInSize = 3.5f; // Smaller = zoom in
+    public float dashForceMultiplier = 50f;
+    public float cameraZoomInSize = 3.5f;
     public float cameraZoomSpeed = 5f;
 
     [Header("Effects")]
@@ -48,7 +48,6 @@ public class TimeSlowDash : MonoBehaviour
 
     private void Update()
     {
-        // Only allow if player can use skills
         if (!PlayerControlManager.Instance.CanUseSkills)
             return;
 
@@ -71,16 +70,10 @@ public class TimeSlowDash : MonoBehaviour
                     EndTimeSlowAndDash();
                 }
             }
-
-            // Smoothly slow time
             Time.timeScale = Mathf.Lerp(Time.timeScale, minTimeScale, Time.unscaledDeltaTime * timeScaleLerpSpeed);
             Time.fixedDeltaTime = originalFixedDeltaTime * Time.timeScale;
-
-            // Camera zoom
             if (mainCamera.orthographic)
                 mainCamera.orthographicSize = Mathf.Lerp(mainCamera.orthographicSize, cameraZoomInSize, Time.unscaledDeltaTime * cameraZoomSpeed);
-
-            // Release
             if (Mouse.current.rightButton.wasReleasedThisFrame)
                 EndTimeSlowAndDash();
         }
@@ -92,7 +85,7 @@ public class TimeSlowDash : MonoBehaviour
             return;
 
         if (!PlayerControlManager.Instance.CanUseSkills)
-            return; // Do not activate if skills are disabled
+            return;
 
         isHolding = true;
         staminaUsed = 0f;
@@ -110,19 +103,17 @@ public class TimeSlowDash : MonoBehaviour
         Time.timeScale = originalTimeScale;
         Time.fixedDeltaTime = originalFixedDeltaTime;
 
-        // Reset camera zoom
         if (mainCamera.orthographic)
             mainCamera.orthographicSize = originalCameraSize;
 
         if (timeSlowEndVFX) Instantiate(timeSlowEndVFX, transform.position, Quaternion.identity);
         if (timeSlowEndSFX) audioSource.PlayOneShot(timeSlowEndSFX);
 
-        // Calculate dash strength
         Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector2 dashDir = (mouseWorldPos - transform.position).normalized;
         float dashStrength = staminaUsed * dashForceMultiplier;
 
-        rb.linearVelocity = Vector2.zero; // Reset velocity before dash
+        rb.linearVelocity = Vector2.zero;
         rb.AddForce(dashDir * dashStrength, ForceMode2D.Impulse);
     }
 }

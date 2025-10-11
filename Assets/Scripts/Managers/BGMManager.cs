@@ -6,9 +6,9 @@ using System.Collections.Generic;
 public class BGMManager : MonoBehaviour
 {
     [Header("Audio Settings")]
-    public List<AudioClip> songs = new List<AudioClip>();  // Assign tracks in Inspector
-    public float crossfadeDuration = 1.5f;                // How long to fade between songs
-    public float maxVolume = 1f;                          // Maximum volume for playback
+    public List<AudioClip> songs = new List<AudioClip>();
+    public float crossfadeDuration = 1.5f;
+    public float maxVolume = 1f;
 
     private AudioSource audioSourceA;
     private AudioSource audioSourceB;
@@ -21,7 +21,6 @@ public class BGMManager : MonoBehaviour
 
     private void Awake()
     {
-        // Singleton setup
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -30,7 +29,6 @@ public class BGMManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // Add two audio sources for crossfading
         audioSourceA = gameObject.AddComponent<AudioSource>();
         audioSourceB = gameObject.AddComponent<AudioSource>();
 
@@ -45,14 +43,9 @@ public class BGMManager : MonoBehaviour
 
     private void Update()
     {
-        // Sync pitch with timescale
         if (activeSource != null) activeSource.pitch = Time.timeScale;
         if (inactiveSource != null) inactiveSource.pitch = Time.timeScale;
     }
-
-    /// <summary>
-    /// Play a song by its index in the list
-    /// </summary>
     public void PlaySong(int songId)
     {
         if (songId < 0 || songId >= songs.Count)
@@ -69,7 +62,6 @@ public class BGMManager : MonoBehaviour
 
     private IEnumerator CrossfadeToSong(AudioClip newClip)
     {
-        // Set the inactive source to the new song
         inactiveSource.clip = newClip;
         inactiveSource.volume = 0f;
         inactiveSource.Play();
@@ -78,7 +70,7 @@ public class BGMManager : MonoBehaviour
 
         while (t < crossfadeDuration)
         {
-            t += Time.unscaledDeltaTime; // use unscaled time for smooth transition even during timeslow
+            t += Time.unscaledDeltaTime;
             float alpha = t / crossfadeDuration;
 
             activeSource.volume = Mathf.Lerp(maxVolume, 0f, alpha);
@@ -89,7 +81,6 @@ public class BGMManager : MonoBehaviour
 
         activeSource.Stop();
 
-        // Swap references
         AudioSource temp = activeSource;
         activeSource = inactiveSource;
         inactiveSource = temp;
@@ -97,13 +88,8 @@ public class BGMManager : MonoBehaviour
         activeSource.volume = maxVolume;
         crossfadeCoroutine = null;
     }
-
-    /// <summary>
-    /// Play song on scene load based on scene name
-    /// </summary>
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Example: you can customize which song plays for each scene
         switch (scene.name)
         {
             case "MainMenu":
@@ -115,9 +101,6 @@ public class BGMManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Stop the currently playing song smoothly
-    /// </summary>
     public void StopCurrentSong(float fadeOutDuration = 1.5f)
     {
         if (crossfadeCoroutine != null)

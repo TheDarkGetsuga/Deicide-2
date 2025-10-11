@@ -6,15 +6,15 @@ public class GameManager : MonoBehaviour
 {
     [Header("References")]
     public PlayerMovement2D playerMovement;
-    public PlayerHealth playerHealth;  // Reference to PlayerHealth component
-    public InventoryManager inventoryManager; // <-- added (auto-assigned in Awake if null)
+    public PlayerHealth playerHealth;
+    public InventoryManager inventoryManager;
 
     [Header("Currency")]
     [SerializeField] private int currentSouls = 0;
 
     [Header("Auto Save Settings")]
     public bool autoSaveEnabled = true;
-    public float autoSaveInterval = 60f; // Auto save every 60 seconds
+    public float autoSaveInterval = 60f;
 
     [Header("Debug")]
     public bool showDebugLogs = true;
@@ -24,7 +24,6 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        // Find player if not assigned
         if (playerMovement == null)
         {
             playerMovement = FindFirstObjectByType<PlayerMovement2D>();
@@ -51,10 +50,7 @@ public class GameManager : MonoBehaviour
         if (inventoryManager == null)
         {
             Debug.LogWarning("GameManager: InventoryManager not found! Inventory will not be saved/loaded by GameManager.");
-            // We continue; inventory functionality will be skipped if missing.
         }
-
-        // Subscribe to save/load events
         SaveLoadSystem.OnDataSaved += OnDataSaved;
         SaveLoadSystem.OnDataLoaded += OnDataLoaded;
     }
@@ -71,11 +67,9 @@ public class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        // Unsubscribe from events
         SaveLoadSystem.OnDataSaved -= OnDataSaved;
         SaveLoadSystem.OnDataLoaded -= OnDataLoaded;
 
-        // Save before destroying
         if (currentPlayerData != null)
         {
             SaveGame();
@@ -105,8 +99,6 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("Cannot save: PlayerMovement2D or PlayerHealth reference is null");
             return;
         }
-
-        // Update current data with player's current stats, including health and shield
         currentPlayerData = new PlayerData(
             playerMovement,
             currentSouls,
@@ -115,10 +107,8 @@ public class GameManager : MonoBehaviour
             playerHealth.CurrentShield,
             playerHealth.MaxShield);
 
-        // --- Inventory: snapshot from InventoryManager (if available) into PlayerData.inventory ---
         if (inventoryManager != null)
         {
-            // Create SimpleInventory from the dictionary returned by InventoryManager
             var runtimeDict = inventoryManager.GetInventory(); // IReadOnlyDictionary<string,int>
             SimpleInventory snap = new SimpleInventory();
             snap.Clear();
@@ -135,16 +125,13 @@ public class GameManager : MonoBehaviour
             }
 
             currentPlayerData.inventory = snap;
-
-            // Save inventory separately (if SaveLoadSystem has SaveInventory implemented)
-            // This call assumes your SaveLoadSystem has SaveInventory(SimpleInventory, string) from the inventory-splitting changes.
             try
             {
                 SaveLoadSystem.SaveInventory(currentPlayerData.inventory, currentPlayerData.playerName);
             }
             catch (System.MissingMethodException)
             {
-                // If SaveInventory doesn't exist in your version of SaveLoadSystem, ignore quietly.
+                // Quiet ignore
             }
             catch (System.Exception e)
             {
@@ -152,7 +139,6 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        // Save to file (player data)
         SaveLoadSystem.SavePlayerData(currentPlayerData);
 
         if (showDebugLogs)
@@ -171,25 +157,20 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // Load data from file
         currentPlayerData = SaveLoadSystem.LoadPlayerData();
 
-        // Apply to player and souls and health/shield
         currentPlayerData.ApplyToPlayer(playerMovement, playerHealth);
         currentSouls = currentPlayerData.souls;
 
-        // --- Inventory: try to load separate inventory file, fallback to PlayerData.inventory ---
         SimpleInventory loadedInv = null;
         if (currentPlayerData != null)
         {
-            // First try LoadInventory (separate file)
             try
             {
                 loadedInv = SaveLoadSystem.LoadInventory(currentPlayerData.playerName);
             }
             catch (System.MissingMethodException)
             {
-                // If LoadInventory isn't present, fallback to embedded inventory
                 loadedInv = currentPlayerData.inventory ?? new SimpleInventory();
             }
             catch (System.Exception e)
@@ -199,14 +180,11 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        // If InventoryManager exists, replace runtime inventory with loadedInv
         if (inventoryManager != null && loadedInv != null)
         {
-            // Remove all existing items
             var existing = inventoryManager.GetInventory();
             if (existing != null)
             {
-                // Copy keys to list to avoid modifying during iteration
                 var keys = new List<string>(existing.Keys);
                 foreach (var k in keys)
                 {
@@ -219,7 +197,6 @@ public class GameManager : MonoBehaviour
                 }
             }
 
-            // Add loaded items
             var loadedItems = loadedInv.GetAllItems();
             foreach (var kv in loadedItems)
             {
@@ -242,10 +219,8 @@ public class GameManager : MonoBehaviour
         currentPlayerData = new PlayerData();
         currentPlayerData.ApplyToPlayer(playerMovement, playerHealth);
 
-        // Reset souls
         currentSouls = 0;
 
-        // Clear runtime inventory if present
         if (inventoryManager != null)
         {
             var existing = inventoryManager.GetInventory();
@@ -322,15 +297,14 @@ public class GameManager : MonoBehaviour
     // Event callbacks
     private void OnDataSaved()
     {
-        // You can add UI feedback here, like showing a "Game Saved" message
+        // In-case we wanna add saving UI later on
     }
 
     private void OnDataLoaded()
     {
-        // You can add UI feedback here, like showing a "Game Loaded" message
+        // In-case we wanna add loading UI later on
     }
 
-    // Public methods for UI buttons or other systems
     public void ToggleAutoSave()
     {
         autoSaveEnabled = !autoSaveEnabled;
@@ -355,7 +329,6 @@ public class GameManager : MonoBehaviour
         return SaveLoadSystem.GetSavePath();
     }
 
-    // Soul Management Methods
     public void AddSouls(int amount)
     {
         currentSouls += amount;
@@ -394,7 +367,6 @@ public class GameManager : MonoBehaviour
         currentSouls = Mathf.Max(0, amount);
     }
 
-    // New: Heal player by given amount (clamped)
     public void HealPlayer(int amount)
     {
         if (playerHealth == null)
@@ -410,8 +382,6 @@ public class GameManager : MonoBehaviour
             Debug.Log($"Healed player by {amount}. Current HP: {playerHealth.CurrentHealth}/{playerHealth.MaxHealth}");
         }
     }
-
-    // New: Add shield to player by given amount (clamped)
     public void AddShieldToPlayer(int amount)
     {
         if (playerHealth == null)
@@ -450,8 +420,6 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("Player reference in GameManager is missing!");
         }
     }
-
-    // Keyboard shortcuts for testing (remove in production)
     private void Update()
     {
         if (Application.isEditor)

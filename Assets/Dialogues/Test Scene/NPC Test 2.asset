@@ -13,13 +13,11 @@ MonoBehaviour:
   m_Name: NPC Test 2
   m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
   lines:
-  - characterName: Nigga Chan
-    text: Okay this is getting hot. Perhaps you wanna slip into something more comfortable
-      huh? What do you say big guy?
-  - characterName: Kiryu Kazuma
-    text: NO NIGGA CHAN WE MUSN'T, NOT BEFORE MARRIAGE!
-  - characterName: Nigga Chan
-    text: Do you even hear yourself? Not before ma- tch... You're pathetic, you know
-      that. Pathetic!..
-  - characterName: Nigga Chan
-    text: Aaargh!!! Leave me alone!
+  - characterName: NPC
+    text: "The text just ended and you clicked again right?\t"
+  - characterName: Player
+    text: Yeah i did
+  - characterName: NPC
+    text: So we can add multiple conversations back to back
+  - characterName: Player
+    text: Indeed we can.

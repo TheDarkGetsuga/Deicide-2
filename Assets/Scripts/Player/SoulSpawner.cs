@@ -98,10 +98,8 @@ public class SoulSpawner : MonoBehaviour
 
     private void OnDestroy()
     {
-        // Only fire on actual runtime destruction, not during domain reloads in editor
         if (triggerType == TriggerType.OnDestroy && Application.isPlaying)
         {
-            // Spawn directly; don’t call TriggerSpawn() to avoid trying to Destroy again or start cooldown.
             StartCoroutine(SpawnSoulsRoutine(transform.position));
         }
     }
@@ -148,10 +146,6 @@ public class SoulSpawner : MonoBehaviour
 
             GameObject randomSoulPrefab = soulPrefabs[Random.Range(0, soulPrefabs.Count)];
             GameObject soul = SoulObject.SpawnSoul(spawnPos, randomSoulPrefab);
-
-            // (Optional) customize soul via component here:
-            // var soulComp = soul ? soul.GetComponent<SoulObject>() : null;
-
             if (i < soulCount - 1 && spawnDelay > 0f)
                 yield return new WaitForSeconds(spawnDelay);
         }
@@ -160,13 +154,8 @@ public class SoulSpawner : MonoBehaviour
     private IEnumerator CooldownRoutine()
     {
         isOnCooldown = true;
-
-        // Hide / disable
         SetObjectVisibility(false);
-
         yield return new WaitForSeconds(cooldownTime);
-
-        // Re-enable
         SetObjectVisibility(true);
         isOnCooldown = false;
     }

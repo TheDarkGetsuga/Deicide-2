@@ -24,7 +24,7 @@ public class PlayerUI : MonoBehaviour
     private void UpdateHealthBar()
     {
         float effectiveMaxHealth = playerHealth.MaxHealth - playerHealth.AbyssalCorruption;
-        effectiveMaxHealth = Mathf.Max(1, effectiveMaxHealth); // Avoid division by 0
+        effectiveMaxHealth = Mathf.Max(1, effectiveMaxHealth);
 
         float healthFraction = Mathf.Clamp01((float)playerHealth.CurrentHealth / effectiveMaxHealth);
         if (healthBar != null)

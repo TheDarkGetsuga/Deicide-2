@@ -13,12 +13,11 @@ MonoBehaviour:
   m_Name: NPC Test
   m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
   lines:
-  - characterName: Nigga Chan
-    text: Kiryu-kun, we must stop the hood niggas from taking over the white suburbs!
-  - characterName: Kiryu Kazuma
-    text: Yes Nigga aniki.
-  - characterName: Nigga Chan
-    text: Kiryu im gay lets fuck
-  - characterName: Kiryu Kazuma
-    text: YES NIGGA HUH HAH AAAH OOHH SEXX AAAA SEEEX TAKESHI ORE WA SEKKUSU YARUUNDA
-      NEE AAAAA SEEEEEEEX, SEEEEEEEEEEEEEEEX!
+  - characterName: NPC
+    text: This is a test of our text system
+  - characterName: Player
+    text: Seems like it's working
+  - characterName: NPC
+    text: But can it handle long texts?
+  - characterName: Player
+    text: Let's see if it does. AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

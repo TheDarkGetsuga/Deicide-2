@@ -13,6 +13,5 @@ MonoBehaviour:
   m_Name: NPC Generic3
   m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
   lines:
-  - characterName: Kiryu Kazuma
-    text: '*whistling*, oh look at the time! The stores are about to close, i should
-      really get going. You know, the milk...'
+  - characterName: Player
+    text: This is a generic response randomly picked from a pool

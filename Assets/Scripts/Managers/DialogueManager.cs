@@ -5,10 +5,10 @@ using TMPro;
 
 public class DialogueManager : MonoBehaviour
 {
-    public static DialogueManager Instance; // Singleton for easy access
+    public static DialogueManager Instance;
 
     [Header("UI References")]
-    public GameObject dialoguePanel;        // The whole panel covering lower quarter
+    public GameObject dialoguePanel;
     public TMP_Text nameText;
     public TMP_Text dialogueText;
 
@@ -38,14 +38,12 @@ public class DialogueManager : MonoBehaviour
         {
             if (isTyping)
             {
-                // Skip typing and show full line instantly
                 StopCoroutine(typingCoroutine);
                 dialogueText.text = currentDialogue.lines[currentLineIndex].text;
                 isTyping = false;
             }
             else
             {
-                // Next line or end
                 NextLine();
             }
         }

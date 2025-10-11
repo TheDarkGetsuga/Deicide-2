@@ -7,9 +7,9 @@ public class InventoryManager : MonoBehaviour
 
     [Header("Item Database")]
     [Tooltip("List of all available items in the game.")]
-    public List<ItemSO> allItems; // Drag all your item ScriptableObjects here in the inspector
+    public List<ItemSO> allItems;
 
-    private Dictionary<string, ItemSO> itemDatabase; // Quick lookup by ID
+    private Dictionary<string, ItemSO> itemDatabase;
     private SimpleInventory inventory;
     private string currentPlayerName;
 
@@ -26,7 +26,6 @@ public class InventoryManager : MonoBehaviour
 
         BuildItemDatabase();
 
-        // Load inventory from file
         currentPlayerName = SaveLoadSystem.DEFAULT_PLAYER_NAME; 
         inventory = SaveLoadSystem.LoadInventory(currentPlayerName);
 

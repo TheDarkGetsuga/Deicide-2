@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: Demo1
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
+  lines:
+  - characterName: Demonstration NPC
+    text: Hello, this is a demonstration of the dialogue system.
+  - characterName: Demonstration NPC
+    text: The dialogue system we made is capable of having multiple conversation
+      sections broken up, giving the player their control back.
+  - characterName: Demonstration NPC
+    text: This means the latter dialogues are all optional. We can also have different
+      types of dialogue ending options.
+  - characterName: Demonstration NPC
+    text: Such as locking the npc to stop any more interactions, continuing to the
+      next dialogue in the list, giving an item or repeating from a list of generic
+      responses.

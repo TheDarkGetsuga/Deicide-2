@@ -13,19 +13,15 @@ public class CutsceneManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    /// <summary>
-    /// Starts a cutscene with dialogue and disables player control until it ends.
-    /// </summary>
     public void StartCutscene(DialogueContainer dialogue)
     {
         if (cutsceneActive) return;
 
         cutsceneActive = true;
-        PlayerControlManager.Instance.DisableAllControls(); // Freeze player
+        PlayerControlManager.Instance.DisableAllControls();
 
         DialogueManager.Instance.StartDialogue(dialogue);
 
-        // Start monitoring until dialogue ends
         StartCoroutine(WaitForDialogueToEnd());
     }
 
@@ -33,7 +29,6 @@ public class CutsceneManager : MonoBehaviour
     {
         yield return new WaitUntil(() => !DialogueManager.Instance.IsDialogueActive);
 
-        // Dialogue is finished
         PlayerControlManager.Instance.EnableAllControls();
         cutsceneActive = false;
     }

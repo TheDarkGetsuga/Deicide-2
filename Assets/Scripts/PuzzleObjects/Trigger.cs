@@ -47,8 +47,6 @@ public class Trigger : MonoBehaviour
 
     private Coroutine buttonCoroutine = null;
     private Coroutine plateCoroutine = null;
-
-    // for pressure plate multi-contact handling
     private HashSet<Collider2D> plateContacts = new HashSet<Collider2D>();
 
     public bool IsActive => active;
@@ -78,7 +76,7 @@ public class Trigger : MonoBehaviour
                     break;
 
                 case TriggerType.Button:
-                    if (buttonCoroutine == null) // avoid overlapping presses
+                    if (buttonCoroutine == null)
                         buttonCoroutine = StartCoroutine(ButtonPressRoutine());
                     break;
             }
@@ -98,11 +96,9 @@ public class Trigger : MonoBehaviour
                 break;
 
             case TriggerType.PressurePlate:
-                // Only count physical objects (non-trigger colliders). Works for rigidbodies/boxes/etc.
                 if (!collision.isTrigger)
                 {
                     bool allowed = false;
-                    // Determine allowed tags based on activation weight
                     if (plateActivationWeight == ActivationWeight.Light)
                     {
                         if (collision.CompareTag("Player") || collision.CompareTag("LightPhysicsObject") || collision.CompareTag("HeavyPhysicsObject"))
@@ -117,7 +113,6 @@ public class Trigger : MonoBehaviour
                     if (allowed)
                     {
                         plateContacts.Add(collision);
-                        // Evaluate activation each time a contact is added
                         EvaluatePressurePlate();
                     }
                 }
@@ -148,7 +143,6 @@ public class Trigger : MonoBehaviour
                     if (plateContacts.Contains(collision))
                         plateContacts.Remove(collision);
 
-                    // Re-evaluate when a contact is removed
                     EvaluatePressurePlate();
                 }
                 break;
@@ -169,7 +163,6 @@ public class Trigger : MonoBehaviour
 
         if (singleUse)
         {
-            // lock and remain active
             yield break;
         }
 
@@ -232,8 +225,6 @@ public class Trigger : MonoBehaviour
     private void EvaluatePressurePlate()
     {
         if (triggerType != TriggerType.PressurePlate) return;
-
-        // Count direct heavy objects in plateContacts
         int heavyCount = 0;
         int lightCountTouching = 0;
 
@@ -244,12 +235,9 @@ public class Trigger : MonoBehaviour
             else if (c.CompareTag("LightPhysicsObject")) lightCountTouching++;
             else if (c.CompareTag("Player") && plateActivationWeight == ActivationWeight.Light)
             {
-                // Player counts as light
                 lightCountTouching++;
             }
         }
-
-        // If plate is Light, any heavy or light contact triggers immediately
         if (plateActivationWeight == ActivationWeight.Light)
         {
             if (heavyCount > 0 || lightCountTouching > 0)
@@ -268,8 +256,6 @@ public class Trigger : MonoBehaviour
                 return;
             }
         }
-
-        // Heavy-plate logic: direct heavy triggers immediately; otherwise check stacked light objects above the plate
         if (heavyCount > 0)
         {
             if (!active)
@@ -279,13 +265,10 @@ public class Trigger : MonoBehaviour
             }
             return;
         }
-
-        // No heavy directly touching: count light objects within a vertical stack region above the plate
-        int stackedLightCount = lightCountTouching; // start with ones actually touching
+        int stackedLightCount = lightCountTouching;
 
         if (lightToHeavyThreshold > 0 && myTriggerCollider != null)
         {
-            // Build an overlap box above the plate that extends stackCheckHeight upward
             Bounds b = myTriggerCollider.bounds;
             Vector2 center = new Vector2(b.center.x, b.center.y + stackCheckHeight * 0.5f);
             Vector2 size = new Vector2(b.size.x, b.size.y + stackCheckHeight);
@@ -294,7 +277,7 @@ public class Trigger : MonoBehaviour
             foreach (var h in hits)
             {
                 if (h == null) continue;
-                if (plateContacts.Contains(h)) continue; // already counted
+                if (plateContacts.Contains(h)) continue;
                 if (h.CompareTag("LightPhysicsObject")) stackedLightCount++;
                 else if (h.CompareTag("Player") && plateActivationWeight == ActivationWeight.Light) stackedLightCount++;
             }
@@ -309,8 +292,6 @@ public class Trigger : MonoBehaviour
             }
             return;
         }
-
-        // otherwise release
         if (plateCoroutine != null) StopCoroutine(plateCoroutine);
         plateCoroutine = StartCoroutine(PlateReleaseRoutine());
     }

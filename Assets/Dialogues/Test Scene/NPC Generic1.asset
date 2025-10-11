@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: NPC Generic1
   m_EditorClassIdentifier: Assembly-CSharp::DialogueContainer
   lines:
-  - characterName: Kiryu Kazuma
-    text: Uuuuh.. Yeah, milk right! I'll be right back!
+  - characterName: Player
+    text: This is the 3rd generic response.

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.Rendering.Universal;
-using Unity.Cinemachine; // Cinemachine 3.x
+using Unity.Cinemachine;
 
 public class PlayerMovement2D : MonoBehaviour
 {
@@ -108,7 +108,6 @@ public class PlayerMovement2D : MonoBehaviour
     private GameObject activeGlideVFX;
     private Vector3 staminaUIOriginalScale;
 
-    // Track nodes temporarily disabled for grapple after collision
     private HashSet<GameObject> disabledGrappleNodes = new HashSet<GameObject>();
 
     private void Awake()
@@ -137,8 +136,6 @@ public class PlayerMovement2D : MonoBehaviour
 
         if (staminaBarGroup != null)
             staminaUIOriginalScale = staminaBarGroup.transform.localScale;
-
-        // Grapple rope setup
         grappleLine = gameObject.AddComponent<LineRenderer>();
         grappleLine.positionCount = 0;
         grappleLine.material = grappleRopeMaterial;
@@ -146,7 +143,7 @@ public class PlayerMovement2D : MonoBehaviour
         grappleLine.endWidth = 0.05f;
         grappleLine.startColor = Color.green;
         grappleLine.endColor = Color.green;
-        grappleLine.sortingLayerName = "Foreground"; // Ensure you have a Foreground sorting layer
+        grappleLine.sortingLayerName = "Foreground";
         grappleLine.sortingOrder = 10;
     }
 
@@ -170,51 +167,37 @@ public class PlayerMovement2D : MonoBehaviour
                 currentStamina = Mathf.Min(currentStamina, maxStamina);
             }
         }
-
-        // Check if movement is allowed before processing input
         if (CanMove())
         {
             HandleMovementInput();
         }
         else
         {
-            // When controls are disabled, clear movement input
             moveInput = Vector2.zero;
-            
-            // Stop gliding if controls are disabled
             if (isGliding)
                 StopGlide();
         }
-
-        // Wall sliding check (still needs to work even when controls disabled for physics)
         isWallSliding = isTouchingWall && !isGrounded && moveInput.x != 0;
-
         HandleGlideUI();
-
-        // Face mouse handling (only when movement allowed)
         if (wallJumpFacingLockTimer > 0)
             wallJumpFacingLockTimer -= Time.deltaTime;
         else if (CanMove())
             FaceMouse();
-
         lastYVelocity = rb.linearVelocity.y;
     }
 
     private void HandleMovementInput()
     {
-        // Movement input
         float moveX = 0f;
         if (Input.GetKey(KeyCode.A)) moveX = -1f;
         if (Input.GetKey(KeyCode.D)) moveX = 1f;
         moveInput = new Vector2(moveX, 0f);
 
-        // Grapple trigger
         if (Input.GetKeyDown(KeyCode.E) && !isGrappling && currentStamina >= grappleStaminaCost)
         {
             TryStartGrapple();
         }
 
-        // Jump input
         if (Input.GetKeyDown(KeyCode.W))
         {
             if (isWallSliding)
@@ -240,7 +223,6 @@ public class PlayerMovement2D : MonoBehaviour
             }
         }
 
-        // Dash input
         if (Input.GetKeyDown(KeyCode.LeftShift) && canDash)
         {
             if (isGrounded && currentStamina >= airDashStaminaCost)
@@ -256,7 +238,6 @@ public class PlayerMovement2D : MonoBehaviour
             }
         }
 
-        // Glide input
         if (Input.GetKeyDown(KeyCode.Space) && !isGrounded)
         {
             if (!isGliding && currentStamina > 0)
@@ -265,7 +246,6 @@ public class PlayerMovement2D : MonoBehaviour
                 StopGlide();
         }
 
-        // Gliding stamina drain (continues even if controls disabled once started)
         if (isGliding)
         {
             currentStamina -= staminaDrainPerTick;
@@ -279,7 +259,6 @@ public class PlayerMovement2D : MonoBehaviour
 
     private bool CanMove()
     {
-        // Check if PlayerControlManager exists and allows movement
         return PlayerControlManager.Instance == null || PlayerControlManager.Instance.CanMove;
     }
 
@@ -297,7 +276,7 @@ public class PlayerMovement2D : MonoBehaviour
         }
         else if (isGliding)
         {
-            // Gliding movement (only apply horizontal input if movement allowed)
+            // Gliding movement
             float targetX = CanMove() ? moveInput.x * moveSpeed : 0f;
             float newX = Mathf.MoveTowards(rb.linearVelocity.x, targetX,
                 (Mathf.Abs(targetX) > 0.01f ? acceleration : deceleration) * Time.fixedDeltaTime);
@@ -315,13 +294,12 @@ public class PlayerMovement2D : MonoBehaviour
         }
         else
         {
-            // Wall sliding physics
+
             if (rb.linearVelocity.y < -wallSlideSpeed)
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, -wallSlideSpeed);
         }
     }
 
-    // Grapple Methods
     private void TryStartGrapple()
     {
         GameObject closestNode = null;
@@ -331,13 +309,12 @@ public class PlayerMovement2D : MonoBehaviour
         foreach (Collider2D nodeCollider in nodes)
         {
             if (disabledGrappleNodes.Contains(nodeCollider.gameObject))
-                continue; // Skip temporarily disabled nodes
+                continue;
 
             Vector2 dirToNode = (nodeCollider.transform.position - transform.position);
             float dist = dirToNode.magnitude;
             if (dist < closestDist)
             {
-                // Check if line of sight is clear (no obstacles in groundLayer)
                 RaycastHit2D hit = Physics2D.Raycast(transform.position, dirToNode.normalized, dist, groundLayer);
                 if (hit.collider == null)
                 {
@@ -387,15 +364,13 @@ public class PlayerMovement2D : MonoBehaviour
     {
         rb.gravityScale = 8f;
         isGrappling = false;
-        grappleLine.positionCount = 0; // Hide rope immediately
+        grappleLine.positionCount = 0;
 
         Play3DSoundAtPoint(grappleEndSound, transform.position, grappleSoundVolume, 100f);
     }
 
-    // This should be called by GrappleNode when player touches it
     public void NotifyGrappleNodeHit(GameObject node)
     {
-        // Disable node's light if it has one
         Light2D nodeLight = node.GetComponentInChildren<Light2D>();
         if (nodeLight != null)
             nodeLight.enabled = false;
@@ -415,8 +390,6 @@ public class PlayerMovement2D : MonoBehaviour
         if (nodeLight != null)
             nodeLight.enabled = true;
     }
-
-    // Movement / Dash / Glide
 
     private void Jump(bool grounded)
     {
@@ -443,8 +416,7 @@ public class PlayerMovement2D : MonoBehaviour
         canDash = false;
 
         Vector2 dir = Vector2.zero;
-        
-        // Only check input direction if movement is allowed
+
         if (CanMove())
         {
             if (Input.GetKey(KeyCode.A)) dir.x = -1;
@@ -553,7 +525,6 @@ public class PlayerMovement2D : MonoBehaviour
         RefreshStaminaAfterLoad();
     }
 
-    // Public method to force stop all player actions (useful for cutscenes)
     public void ForceStopAllActions()
     {
         if (isGrappling)
@@ -562,7 +533,7 @@ public class PlayerMovement2D : MonoBehaviour
             StopGlide();
         
         moveInput = Vector2.zero;
-        rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); // Keep falling but stop horizontal movement
+        rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
     }
 
     // Helpers
@@ -662,15 +633,12 @@ public class PlayerMovement2D : MonoBehaviour
         Destroy(tempGO, clip.length / Mathf.Max(aSource.pitch, 0.01f));
     }
 
-    // Grapple Node collision detection (make sure GrappleNodes have trigger colliders)
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (((1 << collision.gameObject.layer) & grappleLayer) != 0)
         {
-            // Notify player this node was touched to disable light and start cooldown
             NotifyGrappleNodeHit(collision.gameObject);
 
-            // End grapple immediately upon contact with node
             if (isGrappling)
                 StopGrapple();
         }

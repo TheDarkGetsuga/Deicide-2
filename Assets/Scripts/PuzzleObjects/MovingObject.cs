@@ -39,7 +39,7 @@ public class MovingObject : MonoBehaviour
     public bool useTweening = true;
 
     [Header("Player Parenting")]
-    public bool carryPlayer = true; // Enable parenting via trigger
+    public bool carryPlayer = true;
     [Tooltip("Multiplier applied to the platform velocity when giving it to the player on dismount.")]
     public float inheritVelocityMultiplier = 1f;
 
@@ -47,16 +47,13 @@ public class MovingObject : MonoBehaviour
     public List<Trigger> linkedTriggers = new List<Trigger>();
     public List<GameObject> requiredDestroyedObjects = new List<GameObject>();
 
-    // Internal state
     private bool isOpen = false;
     private Coroutine loopCoroutine = null;
     private Coroutine moveCoroutine = null;
     private Coroutine circleCoroutine = null;
-    // runtime control for reversing direction smoothly
     private bool requestReverse = false;
-    private int loopDirection = 1; // 1 = forward (0..n-1), -1 = backward (n-1..0)
+    private int loopDirection = 1;
     private bool lastLinkedTriggersSatisfied = false;
-    // pause/resume when unpowered
     private bool requestPause = false;
     private bool pausedByPower = false;
     private int pausedTargetIndex = -1;
@@ -73,7 +70,6 @@ public class MovingObject : MonoBehaviour
         myCollider = GetComponent<Collider2D>();
         lastPosition = transform.position;
 
-        // Backwards-compat: populate positions list from legacy fields if empty
         if (positions == null || positions.Count == 0)
         {
             positions = new List<PositionEntry>();
@@ -105,12 +101,8 @@ public class MovingObject : MonoBehaviour
         bool destroyedSatisfied = requiredDestroyedObjects.Count == 0 || AllRequiredDestroyed();
         bool shouldBeOpen = triggersSatisfied && destroyedSatisfied;
 
-        // Normal open/close behavior
         if (shouldBeOpen != isOpen)
             SetOpenState(shouldBeOpen);
-
-        // If configured, detect changes in linked trigger inputs and request a direction reverse
-        // This feature only applies when alwaysOpen and loopWhileOpen and reverseInputs are enabled.
         if (alwaysOpen && loopWhileOpen && reverseInputs)
         {
             if (triggersSatisfied != lastLinkedTriggersSatisfied)
@@ -138,14 +130,9 @@ public class MovingObject : MonoBehaviour
     public void SetOpenState(bool open)
     {
         if (isOpen == open) return;
-
-        // remember previous state so we can detect if we were looping when closing
         bool wasLooping = isOpen && loopWhileOpen;
 
         isOpen = open;
-
-        // If we're being closed while actively looping, request a smooth pause instead of
-        // stopping coroutines immediately. The running coroutine will decelerate and set paused state.
         if (!isOpen && wasLooping)
         {
             requestPause = true;
@@ -171,10 +158,8 @@ public class MovingObject : MonoBehaviour
 
         if (isOpen)
         {
-            // If we were previously paused by power, resume from that paused state instead of starting fresh
             if (pausedByPower)
             {
-                // Resume routine handles starting the correct coroutines
                 moveCoroutine = StartCoroutine(ResumeFromPause());
                 return;
             }
@@ -197,8 +182,6 @@ public class MovingObject : MonoBehaviour
         }
         else
         {
-            // If we were actively looping and the user closed mid-loop, leave the object where it was
-            // (this is an intended feature). Only move to the closed position when not interrupting a loop.
             if (!wasLooping)
             {
                 if (positions != null && positions.Count > 0)
@@ -217,9 +200,6 @@ public class MovingObject : MonoBehaviour
             loopCoroutine = null;
             yield break;
         }
-
-        // Iterate the list from first to last, waiting between steps. When the last is reached,
-        // continue again from the first if still looping.
         while (loopWhileOpen && isOpen)
         {
             if (loopDirection >= 0)
@@ -233,9 +213,7 @@ public class MovingObject : MonoBehaviour
                     yield return new WaitForSeconds(loopPause);
                     if (requestReverse)
                     {
-                        // handle reverse request: switch direction smoothly
                         requestReverse = false;
-                        // flip direction
                         loopDirection = -1;
                         break;
                     }
@@ -267,9 +245,6 @@ public class MovingObject : MonoBehaviour
     {
         Vector3 target = new Vector3(target2D.x, target2D.y, transform.position.z);
         int currentTargetIndex = targetIndex;
-
-        // (PointTurn removed) proceed with normal straight/tweened movement
-
         if (!useTweening)
         {
             transform.position = target;
@@ -397,15 +372,9 @@ public class MovingObject : MonoBehaviour
         moveCoroutine = null;
     }
 
-    // (PointTurn/FullTurn logic removed)
-
-    // ───────────────────────────────────────────────
-    // PLAYER PARENTING VIA TRIGGER
-    // ───────────────────────────────────────────────
     private void OnTriggerEnter2D(Collider2D col)
     {
         if (!carryPlayer) return;
-        // Only parent objects tagged as Player or Physics Object
         bool isPlayer = col.CompareTag("Player");
         bool isPhysicsObject = col.CompareTag("LightPhysicsObject") || col.CompareTag("HeavyPhysicsObject");
         if (!isPlayer && !isPhysicsObject) return;
@@ -417,12 +386,9 @@ public class MovingObject : MonoBehaviour
     private void OnTriggerExit2D(Collider2D col)
     {
         if (!carryPlayer) return;
-        // Only unparent objects tagged as Player or Physics Object
         bool isPlayer = col.CompareTag("Player");
         bool isPhysicsObject = col.CompareTag("LightPhysicsObject") || col.CompareTag("HeavyPhysicsObject");
         if (!isPlayer && !isPhysicsObject) return;
-
-        // If the object has a Rigidbody2D, give it the platform's world velocity for this frame
         Rigidbody2D rb = col.attachedRigidbody ?? col.GetComponent<Rigidbody2D>();
         if (rb != null)
         {
@@ -435,8 +401,6 @@ public class MovingObject : MonoBehaviour
         {
             Debug.Log($"Dismounted platform: {col.name} (Player={isPlayer}, PhysicsObject={isPhysicsObject}) — no Rigidbody2D to apply velocity.");
         }
-
-        // Unparent after transferring velocity
         col.transform.SetParent(null);
         Debug.Log($"Unparented {col.name} from platform.");
     }
@@ -451,11 +415,9 @@ public class MovingObject : MonoBehaviour
 #if UNITY_EDITOR
     private void OnDrawGizmosSelected()
     {
-        // Draw configured positions (if present)
         if (positions != null && positions.Count > 0)
         {
             Gizmos.color = Color.green;
-            // draw spheres for each position and lines between them
             for (int i = 0; i < positions.Count; i++)
             {
                 var p = positions[i];
@@ -469,11 +431,8 @@ public class MovingObject : MonoBehaviour
                 }
             }
         }
-
-        // Draw circular path gizmo if enabled
         if (useCircularMovement && positions != null && positions.Count > 0)
         {
-                // Draw an arc of the circle according to arc settings (start angle + sweep)
                 float radius = Mathf.Max(0f, circleCircumference / (2f * Mathf.PI));
                 Vector2 closed = positions[0].position;
                 Vector3 center = new Vector3(closed.x, closed.y - radius, transform.position.z);
@@ -496,7 +455,6 @@ public class MovingObject : MonoBehaviour
     }
 #endif
 
-    // Circular movement inspector fields
     [Header("Circular Movement")]
     [Tooltip("If enabled, when opened the object will move on a circular path whose top-most point\n is the 'Closed' position (first entry in the positions list). The rest of the positions are ignored.")]
     public bool useCircularMovement = false;
@@ -516,9 +474,6 @@ public class MovingObject : MonoBehaviour
     [Tooltip("Angular speed in revolutions per second for arc motion (if pingpong=true, controls speed of traversal).")]
     public float circleArcRevolutionsPerSecond = 0.25f;
     public bool circleArcClockwise = true;
-
-    // (PointTurn / FullTurn removed) Circular movement is configurable below.
-
     private IEnumerator CircleRoutine()
     {
         if (positions == null || positions.Count == 0)
@@ -526,31 +481,22 @@ public class MovingObject : MonoBehaviour
             circleCoroutine = null;
             yield break;
         }
-
         Vector2 closed = positions[0].position;
         float radius = Mathf.Max(0f, circleCircumference / (2f * Mathf.PI));
         Vector3 center = new Vector3(closed.x, closed.y - radius, transform.position.z);
-
-        // arc parameters
         float startDeg = circleArcStartDegrees;
         float sweepDeg = circleArcSweepDegrees;
         float totalRevsPerSec = circleArcRevolutionsPerSecond;
         bool clockwise = circleArcClockwise;
-
-        // Compute degrees per second for arc traversal. If useTweening is enabled, derive the angular speed
-        // from the configured linear moveSpeed so circle motion follows the same tweening feel.
         float degreesPerSec;
         if (useTweening)
         {
-            // angular speed (rad/s) = linear_speed / radius -> deg/s = rad/s * Rad2Deg
             degreesPerSec = (moveSpeed / Mathf.Max(1e-6f, radius)) * Mathf.Rad2Deg;
         }
         else
         {
             degreesPerSec = totalRevsPerSec * 360f;
         }
-
-        // If the arc is actually a full circle and no ping-pong, prefer the legacy circleRevolutionsPerSecond when set
         if (!circleArcPingPong && Mathf.Approximately(Mathf.Abs(sweepDeg), 360f) && !Mathf.Approximately(circleRevolutionsPerSecond, 0f))
         {
             degreesPerSec = circleRevolutionsPerSecond * 360f;
@@ -558,41 +504,14 @@ public class MovingObject : MonoBehaviour
 
         float angleDeg = startDeg;
         float direction = clockwise ? 1f : -1f;
-        // angular velocity in deg/s
         float angularVelocity = degreesPerSec * direction;
 
         while (useCircularMovement && isOpen)
         {
             float dt = Mathf.Max(Time.deltaTime, 1f / 60f);
-
-            // If a reverse request is pending and conditions match, smoothly decelerate and invert angular velocity
             if (requestReverse && alwaysOpen && loopWhileOpen && reverseInputs)
             {
-                requestReverse = false; // consume request
-                // smoothly decelerate to 0
-                while (Mathf.Abs(angularVelocity) > 1e-2f)
-                {
-                    float ddt = Mathf.Max(Time.deltaTime, 1f / 60f);
-                    angularVelocity = Mathf.MoveTowards(angularVelocity, 0f, 360f * dt); // arbitrary decel rate
-                    float a2 = angleDeg * Mathf.Deg2Rad;
-                    float x2 = radius * Mathf.Sin(a2);
-                    float y2 = radius * Mathf.Cos(a2);
-                    Vector3 pos2 = center + new Vector3(x2, y2, 0f);
-                    pos2.z = transform.position.z;
-                    transform.position = pos2;
-                    yield return null;
-                }
-
-                // invert direction and set angularVelocity to target speed in opposite direction
-                direction *= -1f;
-                angularVelocity = degreesPerSec * direction;
-            }
-
-            // Handle pause request during circular motion
-            if (requestPause)
-            {
-                requestPause = false;
-                // decelerate angular velocity to zero and store the current angle
+                requestReverse = false;
                 while (Mathf.Abs(angularVelocity) > 1e-2f)
                 {
                     float ddt = Mathf.Max(Time.deltaTime, 1f / 60f);
@@ -605,7 +524,24 @@ public class MovingObject : MonoBehaviour
                     transform.position = pos2;
                     yield return null;
                 }
-
+                direction *= -1f;
+                angularVelocity = degreesPerSec * direction;
+            }
+            if (requestPause)
+            {
+                requestPause = false;
+                while (Mathf.Abs(angularVelocity) > 1e-2f)
+                {
+                    float ddt = Mathf.Max(Time.deltaTime, 1f / 60f);
+                    angularVelocity = Mathf.MoveTowards(angularVelocity, 0f, 360f * dt);
+                    float a2 = angleDeg * Mathf.Deg2Rad;
+                    float x2 = radius * Mathf.Sin(a2);
+                    float y2 = radius * Mathf.Cos(a2);
+                    Vector3 pos2 = center + new Vector3(x2, y2, 0f);
+                    pos2.z = transform.position.z;
+                    transform.position = pos2;
+                    yield return null;
+                }
                 pausedByPower = true;
                 pausedAngleDeg = angleDeg;
                 yield break;
@@ -613,7 +549,6 @@ public class MovingObject : MonoBehaviour
 
             if (circleArcPingPong)
             {
-                // move angle along the sweep back and forth using angularVelocity
                 float travelDeg = angularVelocity * dt;
                 angleDeg += travelDeg;
                 float relative = angleDeg - startDeg;
@@ -632,41 +567,31 @@ public class MovingObject : MonoBehaviour
             {
                 float travelDeg = angularVelocity * dt;
                 angleDeg += travelDeg;
-                // wrap angle back into [startDeg, startDeg + sweepDeg) range
                 float rangeStart = startDeg;
                 float rangeEnd = startDeg + sweepDeg;
                 while (angleDeg >= rangeEnd) angleDeg -= sweepDeg;
                 while (angleDeg < rangeStart) angleDeg += sweepDeg;
             }
-
             float a = angleDeg * Mathf.Deg2Rad;
             float x = radius * Mathf.Sin(a);
             float y = radius * Mathf.Cos(a);
             Vector3 pos = center + new Vector3(x, y, 0f);
             pos.z = transform.position.z;
             transform.position = pos;
-
             yield return null;
         }
-
         circleCoroutine = null;
     }
-
     private IEnumerator ResumeFromPause()
     {
         if (!pausedByPower)
         {
             yield break;
         }
-
         pausedByPower = false;
-
-        // If circular movement was paused (pausedAngleDeg within circle), resume circular motion
         if (useCircularMovement)
         {
-            // start circle and set initial angle to pausedAngleDeg
-            float startDeg = circleArcStartDegrees; // param ignored here; we use pausedAngleDeg state
-            // small helper to set transform position to pausedAngleDeg
+            float startDeg = circleArcStartDegrees;
             float radius = Mathf.Max(0f, circleCircumference / (2f * Mathf.PI));
             Vector2 closed = positions[0].position;
             Vector3 center = new Vector3(closed.x, closed.y - radius, transform.position.z);
@@ -674,12 +599,9 @@ public class MovingObject : MonoBehaviour
             Vector3 pos = center + new Vector3(Mathf.Sin(a) * radius, Mathf.Cos(a) * radius, 0f);
             pos.z = transform.position.z;
             transform.position = pos;
-            // now start the circle routine
             circleCoroutine = StartCoroutine(CircleRoutine());
             yield break;
         }
-
-        // Otherwise resume positional movement to pausedTargetIndex
         if (pausedTargetIndex >= 0 && positions != null && pausedTargetIndex < positions.Count)
         {
             var entry = positions[pausedTargetIndex];
